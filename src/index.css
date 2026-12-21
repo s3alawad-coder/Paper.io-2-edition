@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Tajawal', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+    overflow: hidden;
+    background-color: #0b0f19;
+    color: #f1f5f9;
+  }
+}
+
+/* Custom styling for sleek game HUD and animations */
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.03); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-9px) rotate(3deg); }
+}
+
+@keyframes float-reverse {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(8px) rotate(-4deg); }
+}
+
+@keyframes hero-pan {
+  0%, 100% { transform: scale(1.03) translate3d(0, 0, 0); }
+  50% { transform: scale(1.1) translate3d(-1%, -1.5%, 0); }
+}
+
+@keyframes fade-up-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes shimmer-sweep {
+  0% { transform: translateX(-140%) skewX(-20deg); }
+  60%, 100% { transform: translateX(240%) skewX(-20deg); }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 2.5s infinite ease-in-out;
+}
+
+.animate-float-slow {
+  animation: float-slow 4.5s infinite ease-in-out;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 5.2s infinite ease-in-out;
+}
+
+.animate-hero-pan {
+  animation: hero-pan 16s infinite ease-in-out;
+}
+
+.animate-fade-up {
+  animation: fade-up-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-shimmer {
+  animation: shimmer-sweep 3.2s infinite ease-in-out;
+}
+
+.controller-focus-active {
+  outline: 3px solid #22d3ee !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px rgba(34, 211, 238, 0.3), 0 0 22px rgba(251, 191, 36, 0.45) !important;
+  position: relative;
+  z-index: 30;
+}
+

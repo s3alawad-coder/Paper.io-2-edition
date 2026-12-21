@@ -1,0 +1,6 @@
+{
+  "name": "Paper.io 2 - 1000 Bots & Teams",
+  "description": "لعبة Paper.io 2 مع طور سادة وطور الفرق (Blue, Red, Yellow, Green) ودعم حتى 1000 بوت والشخصية المربعة",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
