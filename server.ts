@@ -981,11 +981,10 @@ async function startServer() {
   const isProduction = process.env.NODE_ENV === 'production';
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
-    const hmrEnabled = process.env.DISABLE_HMR !== 'true';
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: hmrEnabled ? { server } : false
+        hmr: false
       },
       appType: 'spa'
     });
