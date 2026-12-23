@@ -114,9 +114,13 @@ jobs:
         run: |
           ICONSET="ios/App/App/Assets.xcassets/AppIcon.appiconset"
           SRC_ICON="resources/icon-1024.png"
+          if [ ! -f "$SRC_ICON" ] && [ -f "public/pwa-512x512.png" ]; then
+            SRC_ICON="public/pwa-512x512.png"
+          fi
           mkdir -p "$ICONSET"
-          if [ -f "$ICONSET/Contents.json" ]; then
-            python3 - "$ICONSET" "$SRC_ICON" <<'PYEOF'
+          if [ -f "$SRC_ICON" ]; then
+            if [ -f "$ICONSET/Contents.json" ]; then
+              python3 - "$ICONSET" "$SRC_ICON" <<'PYEOF'
           import json, os, subprocess, sys
           iconset, src = sys.argv[1], sys.argv[2]
           contents_path = os.path.join(iconset, "Contents.json")
@@ -124,32 +128,36 @@ jobs:
               data = json.load(f)
           for img in data.get("images", []):
               fname = img.get("filename")
-              size_str = img.get("size", "1024x1024").split("x")[0]
-              scale_str = img.get("scale", "1x").rstrip("x")
+              size_str = str(img.get("size", "1024x1024")).split("x")[0]
+              scale_str = str(img.get("scale", "1x")).rstrip("x")
               if not fname:
                   continue
               px = max(16, int(round(float(size_str) * float(scale_str))))
               out_path = os.path.join(iconset, fname)
               subprocess.check_call(["sips", "-z", str(px), str(px), "-s", "format", "png", src, "--out", out_path])
           PYEOF
-          else
-            cp "$SRC_ICON" "$ICONSET/AppIcon-512@2x.png"
-          fi
-          if [ ! -f "$ICONSET/AppIcon-512@2x.png" ]; then
-            cp "$SRC_ICON" "$ICONSET/AppIcon-512@2x.png"
+            fi
+            if [ ! -f "$ICONSET/AppIcon-512@2x.png" ]; then
+              sips -z 1024 1024 -s format png "$SRC_ICON" --out "$ICONSET/AppIcon-512@2x.png" || cp "$SRC_ICON" "$ICONSET/AppIcon-512@2x.png"
+            fi
           fi
 
-      - name: Set minimum iOS version to 14.0 & install Pods
+      - name: Set minimum iOS version to 14.0
         env:
           LANG: en_US.UTF-8
           LC_ALL: en_US.UTF-8
         run: |
-          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          if [ -f "ios/App/App.xcodeproj/project.pbxproj" ]; then
+            sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          fi
           if [ -f "ios/App/Podfile" ]; then
             sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '14.0'/g" ios/App/Podfile
-            cd ios/App && pod install
-            if [ -f "Pods/Pods.xcodeproj/project.pbxproj" ]; then
-              sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/g' Pods/Pods.xcodeproj/project.pbxproj
+            if [ ! -d "ios/App/Pods" ]; then
+              cd ios/App && pod install
+              cd ../..
+            fi
+            if [ -f "ios/App/Pods/Pods.xcodeproj/project.pbxproj" ]; then
+              sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/g' ios/App/Pods/Pods.xcodeproj/project.pbxproj
             fi
           fi
 
@@ -159,6 +167,7 @@ jobs:
           LANG: en_US.UTF-8
           LC_ALL: en_US.UTF-8
         run: |
+          xcodebuild -version
           if [ -d "App.xcworkspace" ]; then
             BUILD_TARGET="-workspace App.xcworkspace"
           else
@@ -173,9 +182,12 @@ jobs:
             -configuration Release \
             -derivedDataPath build \
             IPHONEOS_DEPLOYMENT_TARGET=14.0 \
+            ENABLE_USER_SCRIPT_SANDBOXING=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            EXPANDED_CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
             clean build
 
       - name: Package unsigned IPA
@@ -183,7 +195,13 @@ jobs:
         run: |
           rm -rf Payload PaperIO2-unsigned.ipa
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          APP_PATH="$(find build -maxdepth 6 -name 'App.app' -type d | head -n 1)"
+          if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: App.app not found inside build/"
+            exit 1
+          fi
+          echo "Found app bundle at: $APP_PATH"
+          cp -r "$APP_PATH" Payload/
           if [ -f "Payload/App.app/Info.plist" ]; then
             /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion 14.0" Payload/App.app/Info.plist || /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string 14.0" Payload/App.app/Info.plist
           fi
