@@ -6,6 +6,10 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
+    build: {
+      target: ['es2020', 'safari14'],
+      cssTarget: 'safari14'
+    },
     plugins: [
       react(),
       tailwindcss(),

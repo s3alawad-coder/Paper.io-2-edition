@@ -33,7 +33,7 @@ jobs:
 
       - name: Install Capacitor CLI & Android platform
         run: |
-          npm install --no-save --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
+          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           if [ ! -d "android" ]; then
             npx cap add android
           fi
@@ -74,22 +74,50 @@ jobs:
         run: npm run build
 
       - name: Install Capacitor CLI & iOS platform
+        env:
+          LANG: en_US.UTF-8
+          LC_ALL: en_US.UTF-8
         run: |
-          npm install --no-save --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/ios
+          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7
           if [ ! -d "ios" ]; then
             npx cap add ios
           fi
           npx cap sync ios
 
+      - name: Set minimum iOS version to 14.0 & install Pods
+        env:
+          LANG: en_US.UTF-8
+          LC_ALL: en_US.UTF-8
+        run: |
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          if [ -f "ios/App/Podfile" ]; then
+            sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '14.0'/g" ios/App/Podfile
+            cd ios/App && pod install
+            if [ -f "Pods/Pods.xcodeproj/project.pbxproj" ]; then
+              sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/g' Pods/Pods.xcodeproj/project.pbxproj
+            fi
+          fi
+
       - name: Build unsigned iOS app archive
         working-directory: ios/App
+        env:
+          LANG: en_US.UTF-8
+          LC_ALL: en_US.UTF-8
         run: |
+          if [ -d "App.xcworkspace" ]; then
+            BUILD_TARGET="-workspace App.xcworkspace"
+          else
+            BUILD_TARGET="-project App.xcodeproj"
+          fi
+          echo "Using $BUILD_TARGET"
           xcodebuild \
-            -project App.xcodeproj \
+            $BUILD_TARGET \
             -scheme App \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -configuration Release \
             -derivedDataPath build \
+            IPHONEOS_DEPLOYMENT_TARGET=14.0 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -101,6 +129,9 @@ jobs:
           rm -rf Payload PaperIO2-unsigned.ipa
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          if [ -f "Payload/App.app/Info.plist" ]; then
+            /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion 14.0" Payload/App.app/Info.plist || /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string 14.0" Payload/App.app/Info.plist
+          fi
           zip -r -y PaperIO2-unsigned.ipa Payload
 
       - name: Upload PaperIO2-unsigned.ipa artifact
