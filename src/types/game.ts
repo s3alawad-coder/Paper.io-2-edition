@@ -99,6 +99,7 @@ export interface RoomStatePayload {
   gameSpeed?: GameSpeedSetting;
   startingHearts?: number;
   lootDensity?: LootDensitySetting;
+  onlineContinueAfterDeath?: boolean;
 }
 
 export interface TeamConfig {
@@ -263,6 +264,7 @@ export interface GameSettings {
   matchStartTime?: number;
   serverTimeOffsetMs?: number;
   onlineHostId?: string;
+  onlineContinueAfterDeath?: boolean;
 }
 
 export interface MatchPodiumPlayer {
@@ -312,6 +314,7 @@ export interface GameStats {
   rank: number;
   totalPlayers: number;
   coinsEarned?: number;
+  seasonXpEarned?: number;
   winningTeam?: TeamId;
   isVictoryRoyale?: boolean;
   isDuelVictory?: boolean;

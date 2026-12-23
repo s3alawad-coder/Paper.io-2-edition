@@ -17,6 +17,7 @@ import {
 } from '../types/game';
 import { FFA_COLORS, getRandomColorTheme, SKIN_CATEGORIES, SkinCategory, SKINS, TEAMS } from '../utils/colors';
 import { ALL_STAGES, CAR_ROADS_CITY, WORLD_COUNTRIES, WorldRegion, getCityThemeById } from '../utils/countries';
+import { PWAInstallButton } from './PWAInstallButton';
 import {
   Play,
   Users,
@@ -80,6 +81,12 @@ import {
 } from '../utils/socialStorage';
 import { ShapePreview } from './ShapePreview';
 import { CityUpgradeModal } from './CityUpgradeModal';
+import { BattlePassModal } from './BattlePassModal';
+import {
+  BattlePassTrack,
+  getClaimableRewardCount,
+  getSeasonTier
+} from '../utils/battlePass';
 import { useControllerMenuNav } from '../hooks/useControllerMenuNav';
 import { MatchStartedPayload, onlineClient } from '../game/onlineClient';
 import heroBannerImg from '../assets/images/hero_banner_1795945814390.jpg';
@@ -96,6 +103,9 @@ interface StartMenuProps {
   onUpgradeHeart: (playerSlot?: number) => void;
   onUpgradeExtra: (upgradeId: ExtraUpgradeId, playerSlot?: number) => void;
   onClaimDaily: (playerSlot?: number) => number;
+  onUnlockSeasonPremium?: (playerSlot?: number) => boolean;
+  onClaimSeasonReward?: (tier: number, track: BattlePassTrack, playerSlot?: number) => boolean;
+  onClaimAllSeasonRewards?: (playerSlot?: number) => number;
   onStart: (settings: GameSettings) => void;
 }
 
@@ -181,6 +191,9 @@ export const StartMenu: React.FC<StartMenuProps> = ({
   onUpgradeHeart,
   onUpgradeExtra,
   onClaimDaily,
+  onUnlockSeasonPremium,
+  onClaimSeasonReward,
+  onClaimAllSeasonRewards,
   onStart
 }) => {
   const [playType, setPlayType] = useState<PlayModeType>(
@@ -201,6 +214,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
   const [gameSpeed, setGameSpeed] = useState<GameSpeedSetting>(settings.gameSpeed ?? 'normal');
   const [startingHearts, setStartingHearts] = useState<number>(settings.startingHearts ?? 1);
   const [lootDensity, setLootDensity] = useState<LootDensitySetting>(settings.lootDensity ?? 'normal');
+  const [onlineContinueAfterDeath, setOnlineContinueAfterDeath] = useState<boolean>(settings.onlineContinueAfterDeath ?? true);
 
   // Solo / Online selected player profile slot (0..3 => Player 1..4)
   const [selectedSoloSlot, setSelectedSoloSlot] = useState<number>(
@@ -301,6 +315,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
   }, [chatMessages.length]);
 
   const [showCityModal, setShowCityModal] = useState<boolean>(false);
+  const [showBattlePassModal, setShowBattlePassModal] = useState<boolean>(false);
   const [modalTab, setModalTab] = useState<UpgradeCategoryTab>('city');
   const [modalSlot, setModalSlot] = useState<number>(0);
   const [skinNotice, setSkinNotice] = useState<string | null>(null);
@@ -404,6 +419,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
     gameSpeed,
     startingHearts,
     lootDensity,
+    onlineContinueAfterDeath,
     serverRegion,
     groupFormat,
     onStart
@@ -423,6 +439,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
     gameSpeed,
     startingHearts,
     lootDensity,
+    onlineContinueAfterDeath,
     serverRegion,
     groupFormat,
     onStart
@@ -463,6 +480,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
           if (state.gameSpeed) setGameSpeed(state.gameSpeed);
           if (typeof state.startingHearts === 'number') setStartingHearts(state.startingHearts);
           if (state.lootDensity) setLootDensity(state.lootDensity);
+          if (typeof state.onlineContinueAfterDeath === 'boolean') setOnlineContinueAfterDeath(state.onlineContinueAfterDeath);
         }
       },
       onChatMessage: (msg) => {
@@ -513,6 +531,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
           gameSpeed: payload.gameSpeed ?? snap.gameSpeed,
           startingHearts: payload.startingHearts ?? snap.startingHearts,
           lootDensity: payload.lootDensity ?? snap.lootDensity,
+          onlineContinueAfterDeath: payload.onlineContinueAfterDeath ?? snap.onlineContinueAfterDeath,
           matchSeed: payload.matchSeed,
           matchStartTime: payload.matchStartTime,
           serverTimeOffsetMs: onlineClient.serverTimeOffsetMs,
@@ -564,10 +583,11 @@ export const StartMenu: React.FC<StartMenuProps> = ({
       zoneSpeed,
       gameSpeed,
       startingHearts,
-      lootDensity
+      lootDensity,
+      onlineContinueAfterDeath
     });
     setTimeout(fetchOnlineRooms, 350);
-  }, [roomCode, mode, activeName, activeSlotIndex, activeTeam, activeColor, activeSkin, cityId, botCount, showCarRoads, serverRegion, groupFormat, onlineMaxPlayers, customBannedWords, teamsZone, zoneTeams, zoneSpeed, gameSpeed, startingHearts, lootDensity, fetchOnlineRooms]);
+  }, [roomCode, mode, activeName, activeSlotIndex, activeTeam, activeColor, activeSkin, cityId, botCount, showCarRoads, serverRegion, groupFormat, onlineMaxPlayers, customBannedWords, teamsZone, zoneTeams, zoneSpeed, gameSpeed, startingHearts, lootDensity, onlineContinueAfterDeath, fetchOnlineRooms]);
 
   const leaveOnlineRoom = useCallback(() => {
     sound.playClick();
@@ -693,10 +713,11 @@ export const StartMenu: React.FC<StartMenuProps> = ({
         zoneSpeed,
         gameSpeed,
         startingHearts,
-        lootDensity
+        lootDensity,
+        onlineContinueAfterDeath
       });
     }
-  }, [playType, isOnlineHost, mode, cityId, botCount, showCarRoads, groupFormat, onlineMaxPlayers, teamsZone, zoneTeams, zoneSpeed, gameSpeed, startingHearts, lootDensity]);
+  }, [playType, isOnlineHost, mode, cityId, botCount, showCarRoads, groupFormat, onlineMaxPlayers, teamsZone, zoneTeams, zoneSpeed, gameSpeed, startingHearts, lootDensity, onlineContinueAfterDeath]);
 
   const filteredCities = useMemo(() => {
     const q = cityQuery.trim();
@@ -819,7 +840,8 @@ export const StartMenu: React.FC<StartMenuProps> = ({
           zoneSpeed,
           gameSpeed,
           startingHearts,
-          lootDensity
+          lootDensity,
+          onlineContinueAfterDeath
         });
       } else if (roomState.started) {
         // Late join into already running match
@@ -856,6 +878,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
           gameSpeed: roomState.gameSpeed ?? gameSpeed,
           startingHearts: roomState.startingHearts ?? startingHearts,
           lootDensity: roomState.lootDensity ?? lootDensity,
+          onlineContinueAfterDeath: roomState.onlineContinueAfterDeath ?? onlineContinueAfterDeath,
           onlineHostId: roomState.hostId,
           serverTimeOffsetMs: onlineClient.serverTimeOffsetMs
         });
@@ -923,6 +946,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
     gameSpeed,
     startingHearts,
     lootDensity,
+    onlineContinueAfterDeath,
     joinOnlineRoom,
     onStart
   ]);
@@ -931,7 +955,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
 
   useControllerMenuNav({
     containerRef: menuContainerRef,
-    enabled: !showCityModal,
+    enabled: !showCityModal && !showBattlePassModal,
     onStart: handleStartGame,
     defaultFocusSelector: '[data-start-cta="true"]'
   });
@@ -947,6 +971,8 @@ export const StartMenu: React.FC<StartMenuProps> = ({
   const cityLevel = getCityLevel(activeProgress.buildings);
   const totalUpgrades = getTotalUpgradeCount(activeProgress);
   const dailyReady = canClaimDailyReward(activeProgress);
+  const seasonTier = getSeasonTier(activeProgress.seasonXp || 0);
+  const seasonClaimable = getClaimableRewardCount(activeProgress);
 
   const botOptions = playType === 'solo' ? [1, 10, 50, 150, 500, 1000] : [0, 1, 50, 150, 500, 1000];
 
@@ -959,6 +985,11 @@ export const StartMenu: React.FC<StartMenuProps> = ({
       <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
       <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none animate-pulse-slow" />
       <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none animate-pulse-slow" />
+
+      {/* Install App / iOS Guide (Top Left) */}
+      <div className="absolute top-5 left-5 z-20">
+        <PWAInstallButton />
+      </div>
 
       {/* Sound Toggle (Top Right) */}
       <button
@@ -1025,6 +1056,31 @@ export const StartMenu: React.FC<StartMenuProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setModalSlot(activeSlotIndex);
+                setShowBattlePassModal(true);
+              }}
+              className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm border transition-all cursor-pointer active:scale-95 whitespace-nowrap shadow-md ${
+                seasonClaimable > 0
+                  ? 'bg-gradient-to-r from-pink-500 via-fuchsia-500 to-amber-400 text-white border-yellow-200 shadow-pink-500/35'
+                  : 'bg-gradient-to-r from-pink-600/35 via-purple-600/35 to-cyan-600/35 hover:from-pink-600/55 hover:to-cyan-600/55 text-pink-100 border-fuchsia-400/55'
+              }`}
+            >
+              <Crown size={15} className="text-yellow-300 fill-yellow-300" />
+              <span>الموسم 1 · باتل باس</span>
+              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-slate-950/55 text-yellow-200">
+                Lv.{seasonTier}
+              </span>
+              {seasonClaimable > 0 && (
+                <span className="px-1.5 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[10px] font-black animate-bounce">
+                  +{seasonClaimable}
+                </span>
+              )}
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -2440,9 +2496,39 @@ export const StartMenu: React.FC<StartMenuProps> = ({
                   </div>
                 )}
 
-                {mode === 'ffa' && playType === 'online' && (
-                  <div className="text-[10px] text-sky-200/90 bg-sky-500/10 border border-sky-400/30 rounded-lg px-2 py-1">
-                    🔄 في الأونلاين إذا خسرت في طور سادة تعود تلقائياً للساحة وتكمل الجولة مع أصدقائك حتى يحسم الفائز!
+                {playType === 'online' && (
+                  <div className="flex items-center justify-between gap-2 bg-sky-500/10 border border-sky-400/35 rounded-xl px-2.5 py-2">
+                    <div className="text-right">
+                      <div className="text-[11px] font-black text-sky-200">
+                        إكمال الجولة بعد موت اللاعب (أونلاين)
+                      </div>
+                      <div className="text-[10px] text-slate-300">
+                        {onlineContinueAfterDeath
+                          ? mode === 'ffa'
+                            ? 'مفعّل: يعود اللاعب للساحة تلقائياً بعد الإقصاء حتى يحسم الفائز'
+                            : 'مفعّل: يدخل اللاعب وضع المشاهدة حتى تنتهي الجولة'
+                          : 'معطّل: تنتهي جولتك فوراً عند الموت (عدا حرب الأسرة قبل كسر السرير)'}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={onlineContinueAfterDeath}
+                      disabled={settingsLocked}
+                      onClick={() => {
+                        sound.playClick();
+                        setOnlineContinueAfterDeath(v => !v);
+                      }}
+                      className={`relative w-11 h-6 rounded-full transition-colors shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+                        onlineContinueAfterDeath ? 'bg-sky-500' : 'bg-slate-700'
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${
+                          onlineContinueAfterDeath ? 'left-0.5' : 'left-5'
+                        }`}
+                      />
+                    </button>
                   </div>
                 )}
                 {mode === 'duel' && (
@@ -2795,9 +2881,12 @@ export const StartMenu: React.FC<StartMenuProps> = ({
             )}
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-56 overflow-y-auto pr-0.5">
               {filteredSkins.map(s => {
-                const isUnlocked = s.price === 0 || activeProgress.unlockedSkins.includes(s.id);
+                const isBattlePassSkin = s.battlePassTier !== undefined;
+                const isUnlocked = isBattlePassSkin
+                  ? activeProgress.unlockedSkins.includes(s.id)
+                  : s.price === 0 || activeProgress.unlockedSkins.includes(s.id);
                 const isSelected = activeSkin === s.id;
-                const canBuy = !isUnlocked && activeProgress.coins >= s.price;
+                const canBuy = !isBattlePassSkin && !isUnlocked && activeProgress.coins >= s.price;
 
                 return (
                   <button
@@ -2808,6 +2897,10 @@ export const StartMenu: React.FC<StartMenuProps> = ({
                         sound.playClick();
                         updateLocalSlot(activeSlotIndex, { skin: s.id });
                         setSkinNotice(null);
+                      } else if (isBattlePassSkin) {
+                        sound.playClick();
+                        setModalSlot(activeSlotIndex);
+                        setShowBattlePassModal(true);
                       } else if (canBuy) {
                         const ok = onUnlockSkin(s.id, s.price, activeSlotIndex);
                         if (ok) {
@@ -2824,7 +2917,11 @@ export const StartMenu: React.FC<StartMenuProps> = ({
                       isSelected
                         ? 'border-indigo-400 bg-indigo-500/25 text-white ring-1 ring-indigo-300/60'
                         : isUnlocked
-                        ? 'border-slate-700/60 bg-slate-800/50 text-slate-300 hover:bg-slate-800 hover:text-white'
+                        ? isBattlePassSkin
+                          ? 'border-fuchsia-400/60 bg-fuchsia-500/15 text-pink-100 hover:bg-fuchsia-500/25'
+                          : 'border-slate-700/60 bg-slate-800/50 text-slate-300 hover:bg-slate-800 hover:text-white'
+                        : isBattlePassSkin
+                        ? 'border-fuchsia-500/45 bg-gradient-to-b from-fuchsia-950/60 to-purple-950/60 text-pink-200 hover:border-yellow-300/70'
                         : canBuy
                         ? 'border-amber-500/50 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20'
                         : 'border-slate-800 bg-slate-900/70 text-slate-500 opacity-85'
@@ -2836,7 +2933,12 @@ export const StartMenu: React.FC<StartMenuProps> = ({
                     {isUnlocked ? (
                       <span className="text-[9px] text-emerald-400 flex items-center gap-0.5">
                         {isSelected ? <Check size={9} /> : null}
-                        <span>{s.price === 0 ? 'مجاني' : 'مفتوح'}</span>
+                        <span>{isBattlePassSkin ? 'الموسم 1 ✓' : s.price === 0 ? 'مجاني' : 'مفتوح'}</span>
+                      </span>
+                    ) : isBattlePassSkin ? (
+                      <span className="text-[9px] font-bold flex items-center gap-0.5 text-yellow-200">
+                        <Crown size={9} className="text-yellow-300" />
+                        <span>{`موسم 1 · Lv.${s.battlePassTier}`}</span>
                       </span>
                     ) : (
                       <span className={`text-[9px] font-mono font-bold flex items-center gap-0.5 ${canBuy ? 'text-amber-300' : 'text-slate-400'}`}>
@@ -3015,6 +3117,40 @@ export const StartMenu: React.FC<StartMenuProps> = ({
           onUpgradeExtra={(uId) => onUpgradeExtra(uId, modalSlot)}
           onClaimDaily={() => onClaimDaily(modalSlot)}
           onClose={() => setShowCityModal(false)}
+        />
+      )}
+
+      {showBattlePassModal && (
+        <BattlePassModal
+          progress={(allProgress && allProgress[modalSlot]) || activeProgress}
+          activeColor={localConfigs[modalSlot]?.color || activeColor}
+          activeSkin={localConfigs[modalSlot]?.skin || activeSkin}
+          activeSlot={modalSlot}
+          playerSlots={localConfigs
+            .slice(0, playType === 'local' ? localPlayerCount : 4)
+            .map((cfg, idx) => ({
+              index: idx,
+              name: cfg.name.trim() || `لاعب ${idx + 1}`,
+              color: isTeamBased ? TEAMS[cfg.team].color : cfg.color,
+              coins: ((allProgress && allProgress[idx]) || progress).coins
+            }))}
+          onSelectSlot={(s) => {
+            setModalSlot(s);
+            if (playType === 'local') {
+              setEditingLocalSlot(s);
+            } else {
+              selectSoloSlot(s);
+            }
+          }}
+          onUnlockPremium={() => (onUnlockSeasonPremium ? onUnlockSeasonPremium(modalSlot) : false)}
+          onClaimReward={(tier, track) =>
+            onClaimSeasonReward ? onClaimSeasonReward(tier, track, modalSlot) : false
+          }
+          onClaimAll={() => (onClaimAllSeasonRewards ? onClaimAllSeasonRewards(modalSlot) : 0)}
+          onEquipSkin={(skinId) => {
+            updateLocalSlot(modalSlot, { skin: skinId });
+          }}
+          onClose={() => setShowBattlePassModal(false)}
         />
       )}
     </div>

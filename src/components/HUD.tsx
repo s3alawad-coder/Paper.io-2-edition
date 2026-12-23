@@ -391,7 +391,7 @@ export const HUD: React.FC<HUDProps> = ({
       </header>
 
       {/* SOLO / ONLINE BED WARS & FFA RESPAWN OVERLAY */}
-      {!isLocalSplit && !human.isAlive && ((mode === 'bed_wars' && engine.isBedAlive(human.team)) || (mode === 'ffa' && engine.settings.isOnline)) && (
+      {!isLocalSplit && !human.isAlive && ((mode === 'bed_wars' && engine.isBedAlive(human.team)) || (mode === 'ffa' && engine.shouldContinueRoundAfterDeath())) && (
         <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-30">
           <div className="bg-slate-950/90 border-2 border-emerald-400/80 px-6 py-4 rounded-2xl shadow-2xl text-center space-y-1.5" dir="rtl">
             <div className="text-2xl">{mode === 'bed_wars' ? '🛏️✨' : '🔄⚡'}</div>

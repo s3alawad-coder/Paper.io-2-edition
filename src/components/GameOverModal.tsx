@@ -217,6 +217,13 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ stats, mode, onPla
           </div>
         </div>
 
+        {Boolean(stats.seasonXpEarned && stats.seasonXpEarned > 0) && (
+          <div className="w-full mb-3 px-3 py-1.5 rounded-xl bg-gradient-to-l from-pink-600/30 via-purple-600/30 to-cyan-600/30 border border-fuchsia-400/50 flex items-center justify-center gap-2 text-xs font-black text-pink-100">
+            <Crown size={14} className="text-yellow-300 fill-yellow-300" />
+            <span>الموسم 1 · باتل باس: +{stats.seasonXpEarned} XP</span>
+          </div>
+        )}
+
         {/* Tab switchers if podium or team breakdown exists */}
         {(showTeamsBreakdown || (stats.podium && stats.podium.length > 0)) && (
           <div className="w-full flex rounded-xl bg-slate-800/80 p-1 mb-3.5 border border-slate-700/60 text-xs font-bold">

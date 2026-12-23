@@ -67,6 +67,7 @@ export interface MatchStartedPayload {
   gameSpeed?: GameSpeedSetting;
   startingHearts?: number;
   lootDensity?: LootDensitySetting;
+  onlineContinueAfterDeath?: boolean;
   matchSeed?: number;
   matchStartTime?: number;
   serverNow?: number;
@@ -331,6 +332,7 @@ class OnlineMultiplayerClient {
     gameSpeed?: GameSpeedSetting;
     startingHearts?: number;
     lootDensity?: LootDensitySetting;
+    onlineContinueAfterDeath?: boolean;
     x?: number;
     y?: number;
     lives?: number;
@@ -515,6 +517,7 @@ class OnlineMultiplayerClient {
     gameSpeed?: GameSpeedSetting;
     startingHearts?: number;
     lootDensity?: LootDensitySetting;
+    onlineContinueAfterDeath?: boolean;
   }) {
     this.send({ type: 'update_room_settings', ...data });
   }
@@ -545,6 +548,7 @@ class OnlineMultiplayerClient {
     gameSpeed?: GameSpeedSetting;
     startingHearts?: number;
     lootDensity?: LootDensitySetting;
+    onlineContinueAfterDeath?: boolean;
   }) {
     this.pendingMatchQueue = [];
     this.send({ type: 'start_match', ...data });

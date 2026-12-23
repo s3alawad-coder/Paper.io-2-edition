@@ -1377,8 +1377,12 @@ export class GameEngine {
     this.breakBed(evt.team, evt.killerName || 'منافس', evt.killerTeam, undefined, true);
   }
 
+  public shouldContinueRoundAfterDeath(): boolean {
+    return Boolean(this.settings.isOnline && (this.settings.onlineContinueAfterDeath ?? true));
+  }
+
   public isSpectatingMode(): boolean {
-    if (!this.settings.isOnline || this.isGameOver || !this.humanPlayer) return false;
+    if (!this.settings.isOnline || !this.shouldContinueRoundAfterDeath() || this.isGameOver || !this.humanPlayer) return false;
     if (this.humanPlayer.isAlive || this.humanPlayer.respawnTime) return false;
     if (this.settings.mode === 'ffa') return false;
     if (this.settings.mode === 'bed_wars' && this.isBedAlive(this.humanPlayer.team)) return false;
@@ -2917,17 +2921,19 @@ export class GameEngine {
     // Offline/single -> end immediately; Online -> continue spectating if any remote player can continue!
     const anyLocalCanContinue = this.localPlayers.some(lp => lp.isAlive || this.isBedAlive(lp.team));
     if (!anyLocalCanContinue && !this.isGameOver) {
-      if (this.settings.isOnline && this.hasOnlineHumanCanContinue()) {
+      if (this.settings.isOnline && this.shouldContinueRoundAfterDeath() && this.hasOnlineHumanCanContinue()) {
         this.spectatingTargetId = null;
         this.getSpectateTarget();
         this.addFloatingText('👁️ انكسر سريرك — تتابع الآن بقية الأصدقاء حتى نهاية الجولة!', this.humanPlayer.x, this.humanPlayer.y - 36, '#38BDF8');
       } else {
         this.isGameOver = true;
-        this.broadcastOnlineRoundEnded({
-          reason: 'bed_wars',
-          winningTeam: this.getLeadingTeam(),
-          allHumansOut: true
-        });
+        if (this.settings.isOnline && !this.hasOnlineHumanCanContinue()) {
+          this.broadcastOnlineRoundEnded({
+            reason: 'bed_wars',
+            winningTeam: this.getLeadingTeam(),
+            allHumansOut: true
+          });
+        }
         if (this.onGameOver) {
           this.onGameOver(this.buildEndMatchStats({
             isVictoryRoyale: false,
@@ -3291,7 +3297,7 @@ export class GameEngine {
             if (now >= p.respawnTime) {
               this.respawnBot(p);
             }
-          } else if (this.settings.mode === 'ffa' && this.settings.isOnline && this.isLocalHuman(p)) {
+          } else if (this.settings.mode === 'ffa' && this.shouldContinueRoundAfterDeath() && this.isLocalHuman(p)) {
             if (!p.respawnTime) p.respawnTime = now + 2400;
             if (now >= p.respawnTime) {
               this.respawnLocalHuman(p);
@@ -4728,8 +4734,8 @@ export class GameEngine {
       });
     }
 
-    // In Online FFA: allow eliminated player to respawn and keep playing until someone wins the round!
-    if (this.settings.mode === 'ffa' && this.settings.isOnline && this.isLocalHuman(victim)) {
+    // In Online FFA: allow eliminated player to respawn when continue-after-death is enabled
+    if (this.settings.mode === 'ffa' && this.shouldContinueRoundAfterDeath() && this.isLocalHuman(victim)) {
       victim.respawnTime = Date.now() + 2400;
       this.addFloatingText('💀 تم إقصاؤك! عودة للساحة خلال ثوانٍ...', victim.x, victim.y - 32, '#38BDF8');
       if (this.onStateUpdate) {
@@ -4755,8 +4761,8 @@ export class GameEngine {
         ? this.localPlayers.some(lp => lp.isAlive || this.isBedAlive(lp.team))
         : this.localPlayers.some(lp => lp.isAlive);
       if (!anyLocalCanContinue) {
-        // In Online single-life modes: keep spectator camera running until the mode's round actually finishes!
-        if (this.settings.isOnline && this.hasOnlineHumanCanContinue()) {
+        // In Online single-life modes: keep spectator camera running if continue-after-death is enabled
+        if (this.settings.isOnline && this.shouldContinueRoundAfterDeath() && this.hasOnlineHumanCanContinue()) {
           this.spectatingTargetId = null;
           this.getSpectateTarget();
           this.addFloatingText('👁️ دخلت وضع المشاهدة حتى انتهاء الجولة!', victim.x, victim.y - 32, '#38BDF8');
@@ -4766,7 +4772,7 @@ export class GameEngine {
           return;
         }
         this.isGameOver = true;
-        if (this.settings.isOnline) {
+        if (this.settings.isOnline && !this.hasOnlineHumanCanContinue()) {
           this.broadcastOnlineRoundEnded({
             reason: this.settings.mode,
             winningTeam: this.isTeamMode() ? this.getLeadingTeam() : undefined,

@@ -33,6 +33,14 @@ import {
   savePlayerProgress,
   saveSelectedPlayerSlot
 } from './utils/playerProgress';
+import {
+  BattlePassTrack,
+  SEASON_1_TIERS,
+  SEASON_PREMIUM_COST,
+  calculateMatchSeasonXp,
+  canClaimTierReward,
+  getRewardForTier
+} from './utils/battlePass';
 
 type GameState = 'MENU' | 'PLAYING' | 'PAUSED' | 'GAME_OVER';
 
@@ -201,6 +209,101 @@ export default function App() {
     return income;
   }, [allProgress, updateSlotProgress]);
 
+  const handleUnlockSeasonPremium = useCallback((playerSlot: number = 0): boolean => {
+    const safeSlot = Math.max(0, Math.min(3, playerSlot));
+    const target = allProgress[safeSlot] || allProgress[0];
+    if (target.seasonPremiumUnlocked) return true;
+    if (target.coins < SEASON_PREMIUM_COST) return false;
+    updateSlotProgress(safeSlot, prev => {
+      if (prev.seasonPremiumUnlocked || prev.coins < SEASON_PREMIUM_COST) return prev;
+      return {
+        ...prev,
+        coins: prev.coins - SEASON_PREMIUM_COST,
+        seasonPremiumUnlocked: true
+      };
+    });
+    return true;
+  }, [allProgress, updateSlotProgress]);
+
+  const handleClaimSeasonReward = useCallback(
+    (tier: number, track: BattlePassTrack, playerSlot: number = 0): boolean => {
+      const safeSlot = Math.max(0, Math.min(3, playerSlot));
+      const target = allProgress[safeSlot] || allProgress[0];
+      if (!canClaimTierReward(target, tier, track)) return false;
+      const reward = getRewardForTier(tier, track);
+      if (!reward) return false;
+
+      updateSlotProgress(safeSlot, prev => {
+        if (!canClaimTierReward(prev, tier, track)) return prev;
+        const nextClaimedFree =
+          track === 'free'
+            ? Array.from(new Set([...(prev.seasonClaimedFree || []), tier]))
+            : [...(prev.seasonClaimedFree || [])];
+        const nextClaimedPremium =
+          track === 'premium'
+            ? Array.from(new Set([...(prev.seasonClaimedPremium || []), tier]))
+            : [...(prev.seasonClaimedPremium || [])];
+        const coinsAdd = reward.type === 'coins' ? reward.coins || 0 : 0;
+        const nextSkins =
+          reward.type === 'skin' && reward.skinId && !prev.unlockedSkins.includes(reward.skinId)
+            ? [...prev.unlockedSkins, reward.skinId]
+            : prev.unlockedSkins;
+        return {
+          ...prev,
+          coins: prev.coins + coinsAdd,
+          lifetimeCoins: prev.lifetimeCoins + coinsAdd,
+          unlockedSkins: nextSkins,
+          seasonClaimedFree: nextClaimedFree,
+          seasonClaimedPremium: nextClaimedPremium
+        };
+      });
+      return true;
+    },
+    [allProgress, updateSlotProgress]
+  );
+
+  const handleClaimAllSeasonRewards = useCallback(
+    (playerSlot: number = 0): number => {
+      const safeSlot = Math.max(0, Math.min(3, playerSlot));
+      const target = allProgress[safeSlot] || allProgress[0];
+      let claimedCount = 0;
+      for (const row of SEASON_1_TIERS) {
+        if (canClaimTierReward(target, row.tier, 'free')) claimedCount++;
+        if (canClaimTierReward(target, row.tier, 'premium')) claimedCount++;
+      }
+      if (claimedCount === 0) return 0;
+
+      updateSlotProgress(safeSlot, prev => {
+        const nextFree = new Set(prev.seasonClaimedFree || []);
+        const nextPrem = new Set(prev.seasonClaimedPremium || []);
+        const nextSkins = new Set(prev.unlockedSkins || []);
+        let coinsAdd = 0;
+        for (const row of SEASON_1_TIERS) {
+          if (canClaimTierReward(prev, row.tier, 'free')) {
+            nextFree.add(row.tier);
+            if (row.free.type === 'coins') coinsAdd += row.free.coins || 0;
+            if (row.free.type === 'skin' && row.free.skinId) nextSkins.add(row.free.skinId);
+          }
+          if (canClaimTierReward(prev, row.tier, 'premium')) {
+            nextPrem.add(row.tier);
+            if (row.premium.type === 'coins') coinsAdd += row.premium.coins || 0;
+            if (row.premium.type === 'skin' && row.premium.skinId) nextSkins.add(row.premium.skinId);
+          }
+        }
+        return {
+          ...prev,
+          coins: prev.coins + coinsAdd,
+          lifetimeCoins: prev.lifetimeCoins + coinsAdd,
+          unlockedSkins: Array.from(nextSkins),
+          seasonClaimedFree: Array.from(nextFree),
+          seasonClaimedPremium: Array.from(nextPrem)
+        };
+      });
+      return claimedCount;
+    },
+    [allProgress, updateSlotProgress]
+  );
+
   // Initialize or reset Game Engine
   const startGame = (newSettings: GameSettings) => {
     const soloSlot = Math.max(0, Math.min(3, newSettings.activeSlot ?? loadSelectedPlayerSlot()));
@@ -232,7 +335,12 @@ export default function App() {
     };
 
     engineRef.current.onGameOver = (stats) => {
-      setLastStats(stats);
+      const seasonXpEarned = calculateMatchSeasonXp(stats);
+      updateSlotProgress(soloSlot, prev => ({
+        ...prev,
+        seasonXp: (prev.seasonXp || 0) + seasonXpEarned
+      }));
+      setLastStats({ ...stats, seasonXpEarned });
       setGameState('GAME_OVER');
     };
 
@@ -279,7 +387,8 @@ export default function App() {
             zoneSpeed: settings.zoneSpeed,
             gameSpeed: settings.gameSpeed,
             startingHearts: settings.startingHearts,
-            lootDensity: settings.lootDensity
+            lootDensity: settings.lootDensity,
+            onlineContinueAfterDeath: settings.onlineContinueAfterDeath ?? true
           });
           return;
         }
@@ -338,6 +447,7 @@ export default function App() {
           gameSpeed: payload.gameSpeed ?? settings.gameSpeed,
           startingHearts: payload.startingHearts ?? settings.startingHearts,
           lootDensity: payload.lootDensity ?? settings.lootDensity,
+          onlineContinueAfterDeath: payload.onlineContinueAfterDeath ?? settings.onlineContinueAfterDeath ?? true,
           matchSeed: payload.matchSeed,
           matchStartTime: payload.matchStartTime,
           serverTimeOffsetMs: onlineClient.serverTimeOffsetMs,
@@ -371,6 +481,9 @@ export default function App() {
           onUpgradeHeart={handleUpgradeHeart}
           onUpgradeExtra={handleUpgradeExtra}
           onClaimDaily={handleClaimDaily}
+          onUnlockSeasonPremium={handleUnlockSeasonPremium}
+          onClaimSeasonReward={handleClaimSeasonReward}
+          onClaimAllSeasonRewards={handleClaimAllSeasonRewards}
           onStart={startGame}
         />
       )}

@@ -54,6 +54,10 @@ export interface PlayerProgress {
   lastDailyClaimAt: number;
   totalDailyClaims: number;
   lifetimeCoins: number;
+  seasonXp: number;
+  seasonPremiumUnlocked: boolean;
+  seasonClaimedFree: number[];
+  seasonClaimedPremium: number[];
 }
 
 export const STARTER_SKINS = [
@@ -269,7 +273,11 @@ export const DEFAULT_PROGRESS: PlayerProgress = {
   upgrades: { ...DEFAULT_EXTRA_UPGRADES },
   lastDailyClaimAt: 0,
   totalDailyClaims: 0,
-  lifetimeCoins: 120
+  lifetimeCoins: 120,
+  seasonXp: 0,
+  seasonPremiumUnlocked: false,
+  seasonClaimedFree: [],
+  seasonClaimedPremium: []
 };
 
 export function getAbilityUpgradeCost(currentLevel: number): number {
@@ -343,7 +351,9 @@ function cloneDefaultProgress(): PlayerProgress {
     unlockedSkins: [...STARTER_SKINS],
     unlockedStages: [...FREE_STARTER_STAGES],
     buildings: { ...DEFAULT_PROGRESS.buildings },
-    upgrades: { ...DEFAULT_EXTRA_UPGRADES }
+    upgrades: { ...DEFAULT_EXTRA_UPGRADES },
+    seasonClaimedFree: [],
+    seasonClaimedPremium: []
   };
 }
 
@@ -390,7 +400,15 @@ export function loadPlayerProgress(slotIndex: number = 0): PlayerProgress {
       upgrades: mergedUpgrades,
       lastDailyClaimAt: typeof parsed.lastDailyClaimAt === 'number' ? parsed.lastDailyClaimAt : 0,
       totalDailyClaims: typeof parsed.totalDailyClaims === 'number' ? parsed.totalDailyClaims : 0,
-      lifetimeCoins: typeof parsed.lifetimeCoins === 'number' ? parsed.lifetimeCoins : 0
+      lifetimeCoins: typeof parsed.lifetimeCoins === 'number' ? parsed.lifetimeCoins : 0,
+      seasonXp: typeof parsed.seasonXp === 'number' && parsed.seasonXp >= 0 ? Math.floor(parsed.seasonXp) : 0,
+      seasonPremiumUnlocked: Boolean(parsed.seasonPremiumUnlocked),
+      seasonClaimedFree: Array.isArray(parsed.seasonClaimedFree)
+        ? Array.from(new Set(parsed.seasonClaimedFree.filter((n): n is number => typeof n === 'number' && n >= 1)))
+        : [],
+      seasonClaimedPremium: Array.isArray(parsed.seasonClaimedPremium)
+        ? Array.from(new Set(parsed.seasonClaimedPremium.filter((n): n is number => typeof n === 'number' && n >= 1)))
+        : []
     };
   } catch {
     return cloneDefaultProgress();

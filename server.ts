@@ -114,6 +114,7 @@ interface Room {
   gameSpeed: GameSpeedSetting;
   startingHearts: number;
   lootDensity: LootDensitySetting;
+  onlineContinueAfterDeath: boolean;
 }
 
 const rooms = new Map<string, Room>();
@@ -150,7 +151,8 @@ function getOrCreateRoom(
   zoneSpeed: ZoneSpeedSetting = 'normal',
   gameSpeed: GameSpeedSetting = 'normal',
   startingHearts: number = 1,
-  lootDensity: LootDensitySetting = 'normal'
+  lootDensity: LootDensitySetting = 'normal',
+  onlineContinueAfterDeath: boolean = true
 ): Room {
   let room = rooms.get(code);
   if (!room) {
@@ -186,7 +188,8 @@ function getOrCreateRoom(
       zoneSpeed,
       gameSpeed,
       startingHearts,
-      lootDensity
+      lootDensity,
+      onlineContinueAfterDeath
     };
     rooms.set(code, room);
   }
@@ -214,6 +217,7 @@ function serializeRoomState(room: Room) {
     gameSpeed: room.gameSpeed,
     startingHearts: room.startingHearts,
     lootDensity: room.lootDensity,
+    onlineContinueAfterDeath: room.onlineContinueAfterDeath,
     players: Array.from(room.players.values()).map(p => ({
       id: p.id,
       name: p.name,
@@ -362,7 +366,8 @@ async function startServer() {
             resolveZoneSpeed(msg.zoneSpeed),
             resolveGameSpeed(msg.gameSpeed),
             resolveStartingHearts(msg.startingHearts),
-            resolveLootDensity(msg.lootDensity)
+            resolveLootDensity(msg.lootDensity),
+            typeof msg.onlineContinueAfterDeath === 'boolean' ? msg.onlineContinueAfterDeath : true
           );
 
           const wasAlreadyInRoom = room.players.has(playerId);
@@ -466,6 +471,7 @@ async function startServer() {
               gameSpeed: room.gameSpeed,
               startingHearts: room.startingHearts,
               lootDensity: room.lootDensity,
+              onlineContinueAfterDeath: room.onlineContinueAfterDeath,
               matchSeed: room.matchSeed,
               matchStartTime: room.matchStartTime,
               serverNow: Date.now(),
@@ -506,6 +512,7 @@ async function startServer() {
             if (msg.gameSpeed !== undefined) room.gameSpeed = resolveGameSpeed(msg.gameSpeed);
             if (msg.startingHearts !== undefined) room.startingHearts = resolveStartingHearts(msg.startingHearts);
             if (msg.lootDensity !== undefined) room.lootDensity = resolveLootDensity(msg.lootDensity);
+            if (typeof msg.onlineContinueAfterDeath === 'boolean') room.onlineContinueAfterDeath = msg.onlineContinueAfterDeath;
             if (msg.groupFormat !== undefined || typeof msg.maxPlayers === 'number') {
               const fmt = msg.groupFormat !== undefined ? resolveGroupFormat(msg.groupFormat) : room.groupFormat;
               const targetMax = resolveMaxPlayers(msg.maxPlayers, fmt);
@@ -573,6 +580,7 @@ async function startServer() {
               if (msg.gameSpeed !== undefined) room.gameSpeed = resolveGameSpeed(msg.gameSpeed);
               if (msg.startingHearts !== undefined) room.startingHearts = resolveStartingHearts(msg.startingHearts);
               if (msg.lootDensity !== undefined) room.lootDensity = resolveLootDensity(msg.lootDensity);
+              if (typeof msg.onlineContinueAfterDeath === 'boolean') room.onlineContinueAfterDeath = msg.onlineContinueAfterDeath;
               if (msg.groupFormat !== undefined || typeof msg.maxPlayers === 'number') {
                 const fmt = msg.groupFormat !== undefined ? resolveGroupFormat(msg.groupFormat) : room.groupFormat;
                 const targetMax = resolveMaxPlayers(msg.maxPlayers, fmt);
@@ -606,6 +614,7 @@ async function startServer() {
                 gameSpeed: room.gameSpeed,
                 startingHearts: room.startingHearts,
                 lootDensity: room.lootDensity,
+                onlineContinueAfterDeath: room.onlineContinueAfterDeath,
                 matchSeed: room.matchSeed,
                 matchStartTime: room.matchStartTime,
                 serverNow: room.matchStartTime,

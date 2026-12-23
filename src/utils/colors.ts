@@ -109,7 +109,7 @@ export const FFA_COLORS = [
   { color: '#16A34A', lightColor: '#22C55E', darkColor: '#14532D', trailColor: '#15803D' }
 ];
 
-export type SkinCategory = 'shapes' | 'animals' | 'food' | 'heroes';
+export type SkinCategory = 'shapes' | 'animals' | 'food' | 'heroes' | 'season1';
 
 export type SkinAbilityKind =
   | 'classic'
@@ -139,17 +139,20 @@ export interface SkinDefinition {
   cooldownSec: number;
   durationSec: number;
   abilityColor: string;
+  battlePassTier?: number;
+  battlePassTrack?: 'free' | 'premium';
 }
 
 export const SKIN_CATEGORIES: { id: 'all' | SkinCategory; label: string; icon: string }[] = [
   { id: 'all', label: 'الكل', icon: '✨' },
+  { id: 'season1', label: 'الموسم 1 🏆', icon: '🫘' },
   { id: 'shapes', label: 'أشكال', icon: '🔷' },
   { id: 'animals', label: 'حيوانات', icon: '🦁' },
   { id: 'food', label: 'أشكال أكل', icon: '🍕' },
   { id: 'heroes', label: 'أبطال ومركبات', icon: '🚀' }
 ];
 
-// 48 distinct 3D characters across 4 categories (Shapes, Animals, Food, Heroes/Vehicles)
+// 58 distinct 3D characters across 5 categories (including Season 1 Fall Guys Battle Pass)
 export const SKINS: SkinDefinition[] = [
   // ================= SHAPES (12) =================
   {
@@ -877,6 +880,178 @@ export const SKINS: SkinDefinition[] = [
     cooldownSec: 12,
     durationSec: 0,
     abilityColor: '#FB923C'
+  },
+
+  // ================= SEASON 1: FALL GUYS BATTLE PASS (10) =================
+  {
+    id: 'fg_pink_bean',
+    name: 'فاصولياء وردية',
+    icon: '🫘',
+    category: 'season1',
+    abilityKind: 'circle',
+    price: 0,
+    battlePassTier: 1,
+    battlePassTrack: 'free',
+    description: 'سكن الموسم 1 الكلاسيكي المستوحى من Fall Guys',
+    abilityName: 'قفزة الفاصولياء',
+    abilityDesc: 'يندفع بخفة ويجذب العملات القريبة نحوك مع سرعة إضافية',
+    passiveDesc: 'جذب تلقائي للعملات القريبة',
+    cooldownSec: 9,
+    durationSec: 3.5,
+    abilityColor: '#EC4899'
+  },
+  {
+    id: 'fg_hotdog',
+    name: 'هوت دوج الفاصولياء',
+    icon: '🌭',
+    category: 'season1',
+    abilityKind: 'car',
+    price: 0,
+    battlePassTier: 2,
+    battlePassTrack: 'premium',
+    description: 'زي الهوت دوج الشهير بصلصة الخردل المتعرجة',
+    abilityName: 'انزلاق الكرنفال',
+    abilityDesc: 'تيربو قوي مع درع أمامي لاختراق خطوط الخصوم',
+    passiveDesc: 'سرعة إضافية +10% عند الاندفاع',
+    cooldownSec: 10,
+    durationSec: 2.8,
+    abilityColor: '#F59E0B'
+  },
+  {
+    id: 'fg_pigeon',
+    name: 'حمامة الكرنفال',
+    icon: '🕊️',
+    category: 'season1',
+    abilityKind: 'ghost',
+    price: 0,
+    battlePassTier: 3,
+    battlePassTrack: 'free',
+    description: 'حمامة مهرجان الفاصولياء الظريفة',
+    abilityName: 'طيران الريش',
+    abilityDesc: 'تطير بأمان فوق خطوط الخصوم بسرعة عالية',
+    passiveDesc: 'حماية من قطع خطك الذاتي',
+    cooldownSec: 11,
+    durationSec: 3.2,
+    abilityColor: '#38BDF8'
+  },
+  {
+    id: 'fg_pineapple',
+    name: 'أناناس الحفلة',
+    icon: '🍍',
+    category: 'season1',
+    abilityKind: 'hexagon',
+    price: 0,
+    battlePassTier: 4,
+    battlePassTrack: 'premium',
+    description: 'زي الأناناس الاستوائي بتاج الأوراق الخضراء',
+    abilityName: 'درع الحفلة',
+    abilityDesc: 'موجة حماية ذهبية تلوّن مساحتك وتصد الهجمات',
+    passiveDesc: 'استحواذ أسرع على المساحات الصغيرة',
+    cooldownSec: 11,
+    durationSec: 3.4,
+    abilityColor: '#FACC15'
+  },
+  {
+    id: 'fg_cactus',
+    name: 'صبار القفز',
+    icon: '🌵',
+    category: 'season1',
+    abilityKind: 'diamond',
+    price: 0,
+    battlePassTier: 5,
+    battlePassTrack: 'free',
+    description: 'صبار لطيف بزهرة وردية في الأعلى',
+    abilityName: 'أشواك الساحة',
+    abilityDesc: 'موجة شوكية تبعد الخصوم وتحمي خطك المكشوف',
+    passiveDesc: 'درع حماية أطول عند العودة للقاعدة',
+    cooldownSec: 10,
+    durationSec: 2.5,
+    abilityColor: '#22C55E'
+  },
+  {
+    id: 'fg_dino',
+    name: 'ديناصور لطيف',
+    icon: '🦖',
+    category: 'season1',
+    abilityKind: 'rocket',
+    price: 0,
+    battlePassTier: 6,
+    battlePassTrack: 'premium',
+    description: 'فاصولياء بزي الديناصور الأخضر الودود',
+    abilityName: 'زئير الانطلاق',
+    abilityDesc: 'اندفاع صاروخي مع موجة تلوّن محيطك وتقطع الخطوط',
+    passiveDesc: 'مكافأة عملات إضافية عند كل إقصاء',
+    cooldownSec: 10,
+    durationSec: 2.4,
+    abilityColor: '#10B981'
+  },
+  {
+    id: 'fg_knight',
+    name: 'فارس الساحة',
+    icon: '🛡️',
+    category: 'season1',
+    abilityKind: 'ninja',
+    price: 0,
+    battlePassTier: 7,
+    battlePassTrack: 'free',
+    description: 'درع فارس الكرنفال بخوذة معدنية وريشة حمراء',
+    abilityName: 'اندفاع الفارس',
+    abilityDesc: 'اختراق سريع مع حصانة كاملة لقطع خطوط الخصوم',
+    passiveDesc: 'انعطاف سريع وثبات عالٍ بالمناورة',
+    cooldownSec: 10,
+    durationSec: 2.6,
+    abilityColor: '#60A5FA'
+  },
+  {
+    id: 'fg_astro',
+    name: 'رائد الفضاء',
+    icon: '🧑‍🚀',
+    category: 'season1',
+    abilityKind: 'visor',
+    price: 0,
+    battlePassTier: 8,
+    battlePassTrack: 'premium',
+    description: 'بدلة فضاء لامعة وخوذة زجاجية زرقاء',
+    abilityName: 'جاذبية المدار',
+    abilityDesc: 'يبطّئ الخصوم القريبين ويسحب العملات من مدى بعيد',
+    passiveDesc: 'استجابة التفاف فائقة الدقة',
+    cooldownSec: 11,
+    durationSec: 3.6,
+    abilityColor: '#06B6D4'
+  },
+  {
+    id: 'fg_rainbow',
+    name: 'فاصولياء قوس قزح',
+    icon: '🌈',
+    category: 'season1',
+    abilityKind: 'star_shape',
+    price: 0,
+    battlePassTier: 9,
+    battlePassTrack: 'free',
+    description: 'فاصولياء متوهجة بألوان قوس قزح الاحتفالية',
+    abilityName: 'انفجار الألوان',
+    abilityDesc: 'موجة ملونة ساطعة تلوّن دائرة واسعة وتشتت الخصوم',
+    passiveDesc: '+15% نقاط إضافية عند توسيع أرضك',
+    cooldownSec: 10,
+    durationSec: 0,
+    abilityColor: '#A855F7'
+  },
+  {
+    id: 'fg_gold_crown',
+    name: 'ملك التاج الذهبي',
+    icon: '👑',
+    category: 'season1',
+    abilityKind: 'crown',
+    price: 0,
+    battlePassTier: 10,
+    battlePassTrack: 'premium',
+    description: 'الجائزة الكبرى للموسم 1! بطل الفاصولياء المتوّج بالذهب',
+    abilityName: 'تتويج البطل',
+    abilityDesc: 'سيطرة ذهبية ضخمة تسحب العملات وتدفع جميع الخصوم',
+    passiveDesc: '+25% عملات إضافية طوال المباراة',
+    cooldownSec: 11,
+    durationSec: 0,
+    abilityColor: '#FACC15'
   }
 ];
 

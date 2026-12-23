@@ -386,7 +386,54 @@ const UNIT_SHAPES: Record<string, [number, number][]> = {
     [-0.64, -1.12],
     [0.05, -1.32],
     [0.64, -0.52]
-  ]
+  ],
+
+  // ---- SEASON 1: FALL GUYS BEAN SILHOUETTES (10) ----
+  fg_pink_bean: makeCircle(1.12, 0.94, 18),
+  fg_hotdog: makeCircle(1.24, 0.86, 18),
+  fg_pigeon: makeCircle(1.16, 0.94, 18),
+  fg_pineapple: [
+    [1.36, 0],
+    [1.06, 0.5],
+    [0.52, 0.92],
+    [-0.18, 0.98],
+    [-0.84, 0.78],
+    [-1.12, 0.3],
+    [-1.12, -0.3],
+    [-0.84, -0.78],
+    [-0.18, -0.98],
+    [0.52, -0.92],
+    [1.06, -0.5]
+  ],
+  fg_cactus: makeCircle(1.1, 1.0, 18),
+  fg_dino: [
+    [1.22, 0],
+    [0.98, 0.68],
+    [0.32, 0.98],
+    [-0.36, 0.98],
+    [-0.95, 0.72],
+    [-1.28, 0.25],
+    [-1.28, -0.25],
+    [-0.95, -0.72],
+    [-0.36, -0.98],
+    [0.32, -0.98],
+    [0.98, -0.68]
+  ],
+  fg_knight: [
+    [1.26, 0],
+    [0.98, 0.78],
+    [0.24, 1.0],
+    [-0.58, 0.96],
+    [-1.1, 0.58],
+    [-1.16, 0],
+    [-1.1, -0.58],
+    [-0.58, -0.96],
+    [0.24, -1.0],
+    [0.98, -0.78]
+  ],
+  fg_astro: makeCircle(1.14, 1.02, 18),
+  fg_rainbow: makeCircle(1.14, 0.96, 18),
+  fg_gold_crown: makeCircle(1.16, 0.98, 18)
 };
 
 function getTemplate(skin: string): [number, number][] {
@@ -815,6 +862,308 @@ export function draw3DCharacterShape(ctx: CanvasRenderingContext2D, opts: Charac
     ctx.lineTo(half * 0.35, half * 0.32);
     ctx.closePath();
     ctx.fill();
+  } else if (skin === 'fg_pink_bean') {
+    // Classic Fall Guys bubblegum pink bean body + white faceplate + vertical capsule eyes
+    const grad = ctx.createRadialGradient(-half * 0.2, -half * 0.2, half * 0.1, 0, 0, half * 1.15);
+    grad.addColorStop(0, '#F9A8D4');
+    grad.addColorStop(0.65, '#EC4899');
+    grad.addColorStop(1, '#BE185D');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 1.02, half * 0.86, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Gloss highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(-half * 0.3, -half * 0.42, half * 0.32, half * 0.15, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+    // Signature dark oval faceplate + white capsule eyes
+    ctx.fillStyle = '#FDF2F8';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.34, 0, half * 0.44, half * 0.48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1E1B4B';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.44, -half * 0.17, half * 0.11, half * 0.08, 0, 0, Math.PI * 2);
+    ctx.ellipse(half * 0.44, half * 0.17, half * 0.11, half * 0.08, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(half * 0.47, -half * 0.19, half * 0.035, 0, Math.PI * 2);
+    ctx.arc(half * 0.47, half * 0.15, half * 0.035, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (skin === 'fg_hotdog') {
+    // Hotdog bun outer shell + sausage + zig-zag mustard
+    ctx.fillStyle = '#F59E0B';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 1.15, half * 0.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#B91C1C';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 0.96, half * 0.46, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Mustard zigzag
+    ctx.strokeStyle = '#FDE047';
+    ctx.lineWidth = Math.max(2, half * 0.13);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-half * 0.72, -half * 0.08);
+    ctx.lineTo(-half * 0.36, half * 0.12);
+    ctx.lineTo(0, -half * 0.12);
+    ctx.lineTo(half * 0.36, half * 0.12);
+    ctx.lineTo(half * 0.65, -half * 0.08);
+    ctx.stroke();
+    // Cute bean faceplate at front
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.68, 0, half * 0.28, half * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.arc(half * 0.75, -half * 0.12, half * 0.07, 0, Math.PI * 2);
+    ctx.arc(half * 0.75, half * 0.12, half * 0.07, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (skin === 'fg_pigeon') {
+    // Goofy blue-grey Fall Guys pigeon
+    ctx.fillStyle = '#64748B';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 1.05, half * 0.86, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Iridescent teal-purple neck band
+    ctx.fillStyle = '#06B6D4';
+    ctx.beginPath();
+    ctx.ellipse(-half * 0.1, 0, half * 0.42, half * 0.78, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#9333EA';
+    ctx.beginPath();
+    ctx.ellipse(-half * 0.38, 0, half * 0.24, half * 0.68, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Orange beak
+    ctx.fillStyle = '#F97316';
+    ctx.beginPath();
+    ctx.moveTo(half * 1.18, 0);
+    ctx.lineTo(half * 0.7, -half * 0.2);
+    ctx.lineTo(half * 0.7, half * 0.2);
+    ctx.closePath();
+    ctx.fill();
+    // Goofy big white eyes
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(half * 0.48, -half * 0.28, half * 0.18, 0, Math.PI * 2);
+    ctx.arc(half * 0.48, half * 0.28, half * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.arc(half * 0.54, -half * 0.26, half * 0.08, 0, Math.PI * 2);
+    ctx.arc(half * 0.54, half * 0.26, half * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (skin === 'fg_pineapple') {
+    // Pineapple golden body + crisscross diamond pattern + green spiky leaf tuft
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.ellipse(-half * 0.1, 0, half * 0.92, half * 0.82, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#CA8A04';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-half * 0.65, -half * 0.5);
+    ctx.lineTo(half * 0.35, half * 0.5);
+    ctx.moveTo(-half * 0.65, half * 0.5);
+    ctx.lineTo(half * 0.35, -half * 0.5);
+    ctx.moveTo(-half * 0.15, -half * 0.7);
+    ctx.lineTo(half * 0.5, 0);
+    ctx.moveTo(-half * 0.15, half * 0.7);
+    ctx.lineTo(half * 0.5, 0);
+    ctx.stroke();
+    // Green spiky crown at rear/top edge
+    ctx.fillStyle = '#16A34A';
+    ctx.beginPath();
+    ctx.moveTo(-half * 0.62, 0);
+    ctx.lineTo(-half * 1.15, -half * 0.42);
+    ctx.lineTo(-half * 0.92, -half * 0.12);
+    ctx.lineTo(-half * 1.24, 0);
+    ctx.lineTo(-half * 0.92, half * 0.12);
+    ctx.lineTo(-half * 1.15, half * 0.42);
+    ctx.closePath();
+    ctx.fill();
+    // Cute faceplate
+    ctx.fillStyle = '#FFFBEB';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.38, 0, half * 0.32, half * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.46, -half * 0.15, half * 0.09, half * 0.07, 0, 0, Math.PI * 2);
+    ctx.ellipse(half * 0.46, half * 0.15, half * 0.09, half * 0.07, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (skin === 'fg_cactus') {
+    // Cactus ribbed green body + white spikes + pink flower
+    ctx.fillStyle = '#16A34A';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 0.98, half * 0.88, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#14532D';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 0.56, half * 0.86, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // Pink flower
+    ctx.fillStyle = '#F472B6';
+    ctx.beginPath();
+    ctx.arc(-half * 0.25, -half * 0.45, half * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FDE047';
+    ctx.beginPath();
+    ctx.arc(-half * 0.25, -half * 0.45, half * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+    // Faceplate
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.4, 0, half * 0.3, half * 0.38, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.arc(half * 0.48, -half * 0.14, half * 0.075, 0, Math.PI * 2);
+    ctx.arc(half * 0.48, half * 0.14, half * 0.075, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (skin === 'fg_dino') {
+    // Cute emerald T-Rex bean with dorsal ridge spikes & belly patch
+    ctx.fillStyle = '#10B981';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 1.08, half * 0.88, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Lime ridge spikes along back
+    ctx.fillStyle = '#84CC16';
+    ctx.beginPath();
+    ctx.arc(-half * 0.6, 0, half * 0.2, 0, Math.PI * 2);
+    ctx.arc(-half * 0.2, 0, half * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    // Yellow belly spots
+    ctx.fillStyle = '#FDE047';
+    ctx.beginPath();
+    ctx.arc(half * 0.1, -half * 0.56, half * 0.14, 0, Math.PI * 2);
+    ctx.arc(half * 0.1, half * 0.56, half * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+    // White teeth peek
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.48, 0, half * 0.34, half * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.56, -half * 0.15, half * 0.09, half * 0.07, 0, 0, Math.PI * 2);
+    ctx.ellipse(half * 0.56, half * 0.15, half * 0.09, half * 0.07, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (skin === 'fg_knight') {
+    // Silver metallic knight bean with gold trim, visor slit, and crimson plume
+    const grad = ctx.createLinearGradient(-half, -half, half, half);
+    grad.addColorStop(0, '#E2E8F0');
+    grad.addColorStop(0.5, '#94A3B8');
+    grad.addColorStop(1, '#475569');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 1.06, half * 0.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Red plume
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.ellipse(-half * 0.6, 0, half * 0.42, half * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Gold faceplate trim
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.42, 0, half * 0.42, half * 0.52, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Dark visor slit with glowing eyes
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.46, 0, half * 0.28, half * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#38BDF8';
+    ctx.beginPath();
+    ctx.arc(half * 0.5, -half * 0.16, half * 0.08, 0, Math.PI * 2);
+    ctx.arc(half * 0.5, half * 0.16, half * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (skin === 'fg_astro') {
+    // White space suit bean with cyan glass helmet dome & orange stripe
+    ctx.fillStyle = '#F8FAFC';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 1.06, half * 0.94, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#F97316';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, half * 0.88, 2.2, 4.1);
+    ctx.stroke();
+    // Reflective glass visor
+    const visorGrad = ctx.createRadialGradient(half * 0.25, -half * 0.2, half * 0.05, half * 0.34, 0, half * 0.58);
+    visorGrad.addColorStop(0, '#BAE6FD');
+    visorGrad.addColorStop(0.5, '#0284C7');
+    visorGrad.addColorStop(1, '#0C4A6E');
+    ctx.fillStyle = visorGrad;
+    ctx.beginPath();
+    ctx.ellipse(half * 0.38, 0, half * 0.46, half * 0.52, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Specular glare
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.26, -half * 0.24, half * 0.2, half * 0.1, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (skin === 'fg_rainbow') {
+    // Vibrant prismatic Fall Guys rainbow bean
+    const stripes = ['#EF4444', '#F97316', '#FACC15', '#22C55E', '#3B82F6', '#A855F7'];
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 1.06, half * 0.9, 0, 0, Math.PI * 2);
+    ctx.clip();
+    const stripeW = (half * 2.2) / stripes.length;
+    stripes.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(-half * 1.1 + i * stripeW, -half, stripeW + 1, half * 2);
+    });
+    ctx.restore();
+    // Glossy faceplate
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.36, 0, half * 0.38, half * 0.44, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1E1B4B';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.45, -half * 0.16, half * 0.1, half * 0.08, 0, 0, Math.PI * 2);
+    ctx.ellipse(half * 0.45, half * 0.16, half * 0.1, half * 0.08, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (skin === 'fg_gold_crown') {
+    // Legendary Season 1 Golden Crown Champion bean
+    const goldGrad = ctx.createRadialGradient(-half * 0.2, -half * 0.2, half * 0.1, 0, 0, half * 1.15);
+    goldGrad.addColorStop(0, '#FEF08A');
+    goldGrad.addColorStop(0.55, '#FACC15');
+    goldGrad.addColorStop(1, '#B45309');
+    ctx.fillStyle = goldGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, half * 1.08, half * 0.92, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FFFBEB';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Royal purple sash stripe
+    ctx.fillStyle = '#7C3AED';
+    ctx.fillRect(-half * 0.28, -half * 0.85, half * 0.3, half * 1.7);
+    // White faceplate + sparkling eyes
+    ctx.fillStyle = '#FFFBEB';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.38, 0, half * 0.4, half * 0.46, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#4C1D95';
+    ctx.beginPath();
+    ctx.ellipse(half * 0.46, -half * 0.16, half * 0.11, half * 0.08, 0, 0, Math.PI * 2);
+    ctx.ellipse(half * 0.46, half * 0.16, half * 0.11, half * 0.08, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.arc(half * 0.49, -half * 0.18, half * 0.04, 0, Math.PI * 2);
+    ctx.arc(half * 0.49, half * 0.14, half * 0.04, 0, Math.PI * 2);
+    ctx.fill();
   } else {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.beginPath();
@@ -829,7 +1178,7 @@ export function draw3DCharacterShape(ctx: CanvasRenderingContext2D, opts: Charac
   ctx.restore();
 
   // Upright Crown above character if King/Queen skin, Master bot, or #1 Leader
-  if (isMasterBot || skin === 'crown' || skin === 'dragon' || skin === 'phoenix' || isLeader) {
+  if (isMasterBot || skin === 'crown' || skin === 'dragon' || skin === 'phoenix' || skin === 'fg_gold_crown' || isLeader) {
     ctx.font = `${Math.round(size * 0.62)}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
